@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💘</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle, #ffdde1, #ee9ca7);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: "Comic Sans MS", cursive;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-size: 3rem;
+    color: #ff2f68;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 25px;
+  }
+
+  button {
+    font-size: 1.5rem;
+    padding: 15px 35px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  #yesBtn {
+    background: #ff3366;
+    color: white;
+  }
+
+  #noBtn {
+    background: #e0e0e0;
+    color: #333;
+  }
+
+  #message {
+    font-size: 2.5rem;
+    color: white;
+    margin-top: 30px;
+    display: none;
+    text-shadow: 0 0 10px rgba(0,0,0,0.3);
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    animation: float 4s linear forwards;
+  }
+
+  @keyframes float {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-700px); opacity: 0; }
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Will you be my Valentine? 💘</h1>
+
+<div class="buttons">
+  <button id="yesBtn">Yes 💖</button>
+  <button id="noBtn">No 😢</button>
+</div>
+
+<div id="message">Yay! It’s a date 💕✨</div>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_1c8c0c2b6d.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const message = document.getElementById("message");
+  const music = document.getElementById("music");
+
+  let scale = 1;
+
+  noBtn.addEventListener("click", () => {
+    scale -= 0.15;
+    noBtn.style.transform = `scale(${Math.max(scale, 0.2)})`;
+
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 50);
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  });
+
+  yesBtn.addEventListener("click", () => {
+    message.style.display = "block";
+    launchHearts();
+    startFireworks();
+    music.play();
+  });
+
+  function launchHearts() {
+    for (let i = 0; i < 60; i++) {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerText = "💖";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.bottom = "0px";
+      heart.style.fontSize = Math.random() * 25 + 20 + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 4000);
+    }
+  }
+
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  function startFireworks() {
+    for (let i = 0; i < 6; i++) {
+      setTimeout(firework, i * 400);
+    }
+  }
+
+  function firework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height / 2;
+    const particles = [];
+
+    for (let i = 0; i < 70; i++) {
+      particles.push({
+        x, y,
+        dx: Math.cos(i) * Math.random() * 6,
+        dy: Math.sin(i) * Math.random() * 6,
+        life: 80
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,3,0,Math.PI*2);
+        ctx.fillStyle = "pink";
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life--;
+      });
+      if (particles.some(p => p.life > 0)) requestAnimationFrame(animate);
+    }
+    animate();
+  }
+</script>
+
+</body>
+</html>
